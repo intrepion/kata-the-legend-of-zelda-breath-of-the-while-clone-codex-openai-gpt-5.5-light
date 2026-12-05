@@ -1,0 +1,28 @@
+name: Report authored coverage
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm ci --prefix tools/coverage --ignore-scripts --no-audit --no-fund
+      - run: npx --no-install playwright install --with-deps chromium
+      - name: Run localhost and unit tests and report coverage
+        env:
+          WILDREACH_COVERAGE_DIR: ${{ runner.temp }}/wildreach-coverage
+        run: |
+          mkdir -p "$WILDREACH_COVERAGE_DIR"
+          npx --no-install playwright test --config tools/coverage/playwright.config.mjs
+          npx --no-install vitest run --config tools/coverage/vitest.config.mjs
+          node tools/coverage/report.mjs
