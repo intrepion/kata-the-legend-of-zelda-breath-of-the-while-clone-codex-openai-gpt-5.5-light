@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "../../tools/coverage/browser-fixture";
 
 test("MVP 5 completes the physics shrine with block, plate, and spirit token", async ({ page }) => {
   await page.goto("/app.html");
