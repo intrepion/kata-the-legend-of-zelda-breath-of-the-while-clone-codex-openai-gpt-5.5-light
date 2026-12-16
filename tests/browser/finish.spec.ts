@@ -35,12 +35,16 @@ test("MVP 6 supports enemy camp, pause menu, and Plateau completion", async ({ p
   await page.evaluate(() => {
     window.__wildreachTest?.movePlayer(21.5, 0, -33);
   });
-  await page.keyboard.press("e");
+  await page.keyboard.down("e");
+  await expect.poll(()=>page.evaluate(()=>window.__wildreachTest?.shrine().gateOpen)).toBe(true);
+  await page.keyboard.up("e");
   await page.evaluate(() => window.__wildreachTest?.movePlayer(28, 0, -36));
-  await page.keyboard.press("e");
+  await page.keyboard.down("e");
+  await expect.poll(()=>page.evaluate(()=>window.__wildreachTest?.progress().shrineCompleted)).toBe(true);
+  await page.keyboard.up("e");
   await page.evaluate(() => window.__wildreachTest?.movePlayer(34, 0, -48));
-  await page.keyboard.press("e");
-
+  await page.keyboard.down("e");
   await expect(page.locator("#status-line")).toContainText("Plateau Complete");
+  await page.keyboard.up("e");
   expect(await page.evaluate(() => window.__wildreachTest?.progress().plateauComplete)).toBe(true);
 });
