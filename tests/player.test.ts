@@ -52,3 +52,22 @@ describe("Adventurer movement", () => {
     expect(player.snapshot().position.y).toBeLessThan(5);
   });
 });
+
+it("jumps from the ground, lands without going below it, and does not sprint in place", () => {
+  const input = new InputState();
+  const player = new PlayerController();
+  input.actions.add("sprint");
+  player.update(input, 0.05);
+  expect(player.snapshot().stamina).toBe(100);
+  input.actions.clear();
+  input.actions.add("jump");
+  player.update(input, 0.05);
+  expect(player.snapshot().grounded).toBe(false);
+  expect(player.snapshot().position.y).toBeGreaterThan(0);
+  input.actions.clear();
+  for (let i = 0; i < 80; i += 1) {
+    player.update(input, 0.05);
+    expect(player.snapshot().position.y).toBeGreaterThanOrEqual(0);
+  }
+  expect(player.snapshot()).toMatchObject({ grounded: true, position: { y: 0 } });
+});
